@@ -236,16 +236,14 @@ class DatabaseManager:
 
     async def _create_tables(self):
         """Create required tables."""
-        await self.conn.execute(
-            """
+        await self.conn.execute("""
             CREATE TABLE IF NOT EXISTS module_data (
                 module TEXT,
                 key TEXT,
                 value TEXT,
                 PRIMARY KEY (module, key)
             )
-        """
-        )
+        """)
         await self.conn.commit()
 
     def _validate_identifier(self, value: str) -> bool:
@@ -389,13 +387,16 @@ class DatabaseManager:
         # Check the byte size inside SQLite, from the same row snapshot as
         # the value; don't transfer oversized values to Python.
         revision = self._write_revision
-        async with self.conn.execute(
+        cursor = await self.conn.execute(
             """SELECT LENGTH(CAST(value AS BLOB)),
                       CASE WHEN LENGTH(CAST(value AS BLOB)) <= ? THEN value END
                  FROM module_data WHERE module = ? AND key = ?""",
             (self._MAX_VALUE_BYTES, module, key),
-        ) as cursor:
+        )
+        try:
             row = await cursor.fetchone()
+        finally:
+            await cursor.close()
         size, result = row if row else (None, None)
         if size is not None and size > self._MAX_VALUE_BYTES:
             self.logger.warning(

@@ -91,14 +91,16 @@ class TestDatabaseOperations:
         from core.lib.base.database import DatabaseManager
 
         db = DatabaseManager(mock_kernel)
-        size_cursor = AsyncMock()
-        value_cursor = AsyncMock()
-        size_cursor.fetchone = AsyncMock(
-            return_value=(len(stored_value[0]) if stored_value[0] is not None else 0,)
+        cursor = AsyncMock()
+        value = stored_value[0]
+        cursor.fetchone = AsyncMock(
+            return_value=(
+                len(value.encode("utf-8")) if value is not None else None,
+                value,
+            )
         )
-        value_cursor.fetchone = AsyncMock(return_value=stored_value)
         db.conn = AsyncMock()
-        db.conn.execute = AsyncMock(side_effect=[size_cursor, value_cursor])
+        db.conn.execute = AsyncMock(return_value=cursor)
 
         result = await db.db_get("module", "key")
         assert result == expected
@@ -110,10 +112,10 @@ class TestDatabaseOperations:
 
         db = DatabaseManager(mock_kernel)
         db._MAX_VALUE_BYTES = 8
-        size_cursor = AsyncMock()
-        size_cursor.fetchone = AsyncMock(return_value=(9,))
+        cursor = AsyncMock()
+        cursor.fetchone = AsyncMock(return_value=(9, None))
         db.conn = AsyncMock()
-        db.conn.execute = AsyncMock(return_value=size_cursor)
+        db.conn.execute = AsyncMock(return_value=cursor)
 
         result = await db.db_get("module", "key")
 
