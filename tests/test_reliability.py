@@ -80,7 +80,9 @@ def test_zero_capacity_cache_is_disabled():
 @pytest.mark.asyncio
 async def test_db_cache_keeps_composite_keys_distinct(tmp_path):
     manager = DatabaseManager(
-        SimpleNamespace(DB_FILE=tmp_path / "db.sqlite", logger=logging.getLogger(__name__))
+        SimpleNamespace(
+            DB_FILE=tmp_path / "db.sqlite", logger=logging.getLogger(__name__)
+        )
     )
     assert await manager.init_db()
     try:
@@ -97,7 +99,9 @@ async def test_db_cache_keeps_composite_keys_distinct(tmp_path):
 @pytest.mark.asyncio
 async def test_db_limits_utf8_values_in_bytes(tmp_path, monkeypatch):
     manager = DatabaseManager(
-        SimpleNamespace(DB_FILE=tmp_path / "db.sqlite", logger=logging.getLogger(__name__))
+        SimpleNamespace(
+            DB_FILE=tmp_path / "db.sqlite", logger=logging.getLogger(__name__)
+        )
     )
     assert await manager.init_db()
     try:
@@ -117,6 +121,8 @@ async def test_setup_loads_from_another_working_directory(tmp_path, monkeypatch)
                 assert response.status == 200
         async with client.get("/setup/reset") as response:
             assert response.status == 405
-        async with client.post("/setup/reset", headers={"X-MCUB-Setup": "reset"}) as response:
+        async with client.post(
+            "/setup/reset", headers={"X-MCUB-Setup": "reset"}
+        ) as response:
             assert response.status == 200
             assert await response.json() == {"success": True}

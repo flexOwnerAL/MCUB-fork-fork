@@ -23,6 +23,7 @@ def _unescape(value: Any) -> Any:
         return value.replace(_ESCAPED_NEWLINE, "\n")
     return value
 
+
 _LANGPACKS_CACHE: dict[str, dict[str, Any]] | None = None
 
 

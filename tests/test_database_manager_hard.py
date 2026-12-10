@@ -129,9 +129,11 @@ class TestDatabaseManagerHard:
         db.conn.execute = AsyncMock(return_value=cursor)
 
         assert await db.db_get("module", "bad key") is None
-        db.conn.execute.assert_awaited_with(
-            "SELECT LENGTH(value) FROM module_data WHERE module = ? AND key = ?",
-            ("module", "bad key"),
+        db.conn.execute.assert_awaited_once()
+        assert db.conn.execute.await_args.args[1] == (
+            db._MAX_VALUE_BYTES,
+            "module",
+            "bad key",
         )
 
         with pytest.raises(ValueError):
