@@ -154,18 +154,6 @@
   </div>
 
 
-  <div id="resetModal" class="reset-modal hidden">
-    <div class="reset-modal-card">
-      <h3 class="reset-modal-title" data-i18n="modal_title"></h3>
-      <p class="hint reset-modal-hint" data-i18n="modal_hint"></p>
-      <button class="btn-primary" data-reset-choice="qr" data-i18n="modal_qr"></button>
-      <div class="btn-row reset-modal-actions">
-        <button class="btn-ghost" data-reset-choice="code" data-i18n="modal_code"></button>
-        <button class="btn-ghost" data-action="hideResetModal" data-i18n="btn_cancel"></button>
-      </div>
-    </div>
-  </div>
-
   <footer class="setup-footer" data-i18n="footer"></footer>
 </div>
 
@@ -182,7 +170,7 @@
   </div>
 
   <div class="reset-bar">
-    <a href="/setup/reset" class="reset-link" data-i18n="reset_fresh"></a>
+    <a href="#" class="reset-link" data-action="showResetChoice" data-i18n="reset_fresh"></a>
   </div>
   <footer class="setup-footer" data-i18n="footer"></footer>
 </div>
@@ -203,7 +191,7 @@
   </div>
 
   <div class="reset-bar">
-    <a href="/setup/reset" class="reset-link" data-i18n="reset_fresh"></a>
+    <a href="#" class="reset-link" data-action="showResetChoice" data-i18n="reset_fresh"></a>
   </div>
   <footer class="setup-footer" data-i18n="footer"></footer>
 </div>
@@ -249,5 +237,17 @@
 </div>
 
 <script src="/static/js/setup.js"></script>
+  <div id="resetModal" class="reset-modal hidden">
+    <div class="reset-modal-card">
+      <h3 class="reset-modal-title" data-i18n="modal_title"></h3>
+      <p class="hint reset-modal-hint" data-i18n="modal_hint"></p>
+      <button class="btn-primary" data-reset-choice="qr" data-i18n="modal_qr"></button>
+      <div class="btn-row reset-modal-actions">
+        <button class="btn-ghost" data-reset-choice="code" data-i18n="modal_code"></button>
+        <button class="btn-ghost" data-action="hideResetModal" data-i18n="btn_cancel"></button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

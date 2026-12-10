@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install runtime dependencies into an isolated prefix we can copy later
-COPY requirements.txt ./
+COPY requirements.in requirements.txt ./
 RUN python -m pip install --upgrade pip \
     && pip install --no-cache-dir --prefix /install -r requirements.txt
 
@@ -25,8 +25,10 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     MCUB_NO_WEB=0 \
-    MCUB_PORT=8081 \
-    MCUB_HOST=0.0.0.0
+    MCUB_PORT=8080 \
+    MCUB_HOST=0.0.0.0 \
+    HOME=/app/data \
+    PYTHONPATH=/app
 
 # Create non-root user for safer execution
 RUN addgroup --system mcub && adduser --system --ingroup mcub mcub
@@ -39,7 +41,9 @@ COPY --from=builder /install /usr/local
 # Copy source code last to maximise layer cache
 COPY . .
 
+RUN mkdir /app/data && chown mcub:mcub /app/data
+WORKDIR /app/data
 USER mcub
-EXPOSE 8081
+EXPOSE 8080
 
 CMD ["python", "-m", "core"]

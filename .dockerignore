@@ -31,3 +31,12 @@ htmlcov/
 *.swp
 *.tmp
 .DS_Store
+
+# Local configuration and Telegram credentials
+config.json
+.backup-config.json
+.MCUB/
+*.session-wal
+*.session-shm
+*.db-wal
+*.db-shm

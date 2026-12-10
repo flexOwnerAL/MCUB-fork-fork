@@ -125,7 +125,7 @@ exclude = [
     "core/lib/loader/hikka_compat/",
 ]
 [build-system]
-requires = ["setuptools>=65", "wheel"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -133,20 +133,11 @@ name = "mcub-fork"
 version = "1.4.7.1"
 description = "MCUB (Telegram userbot) fork with improved API and structure"
 readme = "README.md"
-requires-python = ">=3.10"
-dependencies = [
-    "telethon_mcub",
-    "aiogram>=3.13,<4",
-    "psutil",
-    "aiohttp",
-    "pysocks",
-    "python-socks[asyncio]",
-    "aiosqlite",
-    "cryptg",
-    "socks",
-    "jinja2",
-    "aiohttp-jinja2",
-]
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+speed = ["cryptg"]
 
 [project.scripts]
 mcub = "core.__main__:main"
@@ -168,5 +159,14 @@ exclude = [
     "tmp*",
 ]
 
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.in"]}
+
 [tool.setuptools.package-data]
-"core.web" = ["templates/**/*", "static/**/*", "img/*"]
+core = ["system_modules.json"]
+"core.langpacks" = ["*.yaml", "icons/*.yaml"]
+"core.web" = ["templates/*.html", "static/**/*", "img/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"

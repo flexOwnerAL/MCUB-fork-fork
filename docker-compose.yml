@@ -1,22 +1,13 @@
-version: '3.8'
-
 services:
   mcub:
-    build:
-      context: .
-      network: host
-    container_name: mcub-fork
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
     volumes:
-      - ./data:/app/data
-      - ./config.json:/app/config.json
+      - mcub-data:/app/data
     stdin_open: true
     tty: true
-    environment:
-      - MCUB_NO_WEB=0
-      - MCUB_PORT=8080
-      - MCUB_HOST=0.0.0.0
-    dns:
-      - 8.8.8.8
-      - 1.1.1.1
     restart: unless-stopped
-    network_mode: host
+
+volumes:
+  mcub-data:

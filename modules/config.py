@@ -514,24 +514,8 @@ def register(kernel):
                 return group_key
         return None
 
-    class CustomJSONEncoder(json.JSONEncoder):
-        def encode(self, o):
-            result = super().encode(o)
-            result = re.sub(r'(?<!\\)\\\\(n|t|r|f|b|")', r"\\\1", result)
-            return result
-
     async def save_config():
-        try:
-            with open(kernel.CONFIG_FILE, "w", encoding="utf-8") as f:
-                json.dump(
-                    kernel.config,
-                    f,
-                    ensure_ascii=False,
-                    indent=2,
-                    cls=CustomJSONEncoder,
-                )
-        except Exception as e:
-            await kernel.handle_error(e, message="Config save failed")
+        kernel.save_config()
 
     def parse_value(value_str, expected_type=None):
         value_str = value_str.strip()
@@ -4002,14 +3986,6 @@ def register(kernel):
 
             action = args[1].lower()
 
-            def get_value_str_from_raw(key, n_prefix_args):
-                """Пoлyчить value_str из иcxoднoгo тeкcтa cooбщeния coxpaняя пepeнocы cтpoк"""
-                raw = event.text
-                parts = raw.split(None, n_prefix_args)
-                if len(parts) > n_prefix_args:
-                    return strip_formatting(parts[n_prefix_args].strip())
-                return ""
-
             if action == "set":
                 if len(args) < 4:
                     await event.edit(
@@ -4019,13 +3995,16 @@ def register(kernel):
                     return
 
                 key = args[2].strip()
-                _raw = event.text
-                _key_pos = _raw.find(key, _raw.find(args[1]))
-                if _key_pos != -1:
-                    _after_key = _raw[_key_pos + len(key) :].lstrip(" \t")
-                    value_str = strip_formatting(_after_key.strip())
+                # Read by token position so key names cannot match an earlier
+                # substring of the command, and preserve spaces/newlines in values.
+                legacy_module = raw_args[0] == "module"
+                if raw_args[0] in {"-k", "--kernel"} or (
+                    module_mode and not legacy_module
+                ):
+                    value_str = strip_formatting(args[3].strip())
                 else:
-                    value_str = strip_formatting(" ".join(args[3:]).strip())
+                    parts = rest.split(None, 4 if legacy_module else 2)
+                    value_str = strip_formatting(parts[-1].strip())
 
                 if module_mode:
                     try:

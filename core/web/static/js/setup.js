@@ -284,7 +284,8 @@ function toast(msg, type = 'err') {
   const wrap = document.getElementById('toasts');
   const el   = document.createElement('div');
   el.className = 'toast' + (type === 'ok' ? ' ok' : '');
-  el.innerHTML = `<span class="toast-icon">${type === 'ok' ? '✓' : '⚠'}</span><span>${msg}</span><span class="toast-close">✕</span>`;
+  el.innerHTML = `<span class="toast-icon">${type === 'ok' ? '✓' : '⚠'}</span><span class="toast-message"></span><span class="toast-close">✕</span>`;
+  el.querySelector('.toast-message').textContent = msg;
   wrap.prepend(el);
   while (wrap.children.length > MAX_TOASTS) wrap.lastElementChild.remove();
   setTimeout(() => { if (el.isConnected) dismiss(el); }, 6000);
@@ -521,14 +522,23 @@ function showResetChoice() {
 
 async function resetAndChoose(method) {
   document.getElementById('resetModal').classList.add('hidden');
-  try { await fetch('/setup/reset', { method: 'GET' }); } catch(_) {}
-
-  if (method === 'qr') {
-    show(1);
-    toast(t('ok_enter_credentials'), 'ok');
-  } else {
-    location.reload();
-  }
+  try {
+    const response = await fetch('/setup/reset', {
+      method: 'POST',
+      headers: { 'X-MCUB-Setup': 'reset' },
+    });
+    const data = await response.json();
+    if (!response.ok) { toast(data.error || t('err_saving')); return; }
+    if (method === 'qr') {
+      document.getElementById('configuredPage').classList.add('hidden');
+      document.getElementById('reauthPage').classList.add('hidden');
+      document.getElementById('setupPage').classList.remove('hidden');
+      show(1);
+      toast(t('ok_enter_credentials'), 'ok');
+    } else {
+      location.reload();
+    }
+  } catch (error) { toast(t('err_network') + error.message); }
 }
 
 

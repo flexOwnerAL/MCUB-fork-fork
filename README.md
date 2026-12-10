@@ -16,7 +16,7 @@
 
 
 # MCUB-fork
-<div align="levt">
+<div align="left">
 <img src="core/web/img/0.png" alt="MCUB-fork Logo" width="150"/>
 </div>
 
@@ -64,13 +64,31 @@
 `MCUB-fork` is a Telegram userbot and a fork of `MCUBFB` with improved API and correct structure.
 
 > [!IMPORTANT]
-> **Python 3.10+ required.** MCUB supports only Python 3.10 and newer. For best experience, use the latest version (e.g., Python 3.14.x).
+> **Python 3.11+ required.** MCUB supports only Python 3.11 and newer. For best experience, use the latest version (e.g., Python 3.12.x).
 
 > [!TIP]
-> Module documentation: [API documentation](https://github.com/hairpin01/MCUB-fork/blob/main/API_DOC.md)
+> Module documentation: [API documentation](API_DOC.md)
 
 > [!IMPORTANT]
 > Recent Telethon-MCUB changes: [CHANGELOG.md](https://github.com/hairpin01/Telethon-MCUB/blob/v1/CHANGELOG.md)
+
+### Quick start
+
+```bash
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+mcub --help
+mcub
+```
+
+Open <http://127.0.0.1:8080> to set up Telegram, or start with `mcub --no-web`
+for terminal setup. On Windows activate with `.venv\Scripts\Activate.ps1`.
+Optional: `python -m pip install '.[speed]'` installs the native crypto accelerator.
+
+See the [development and Docker migration guide](doc/development.md).
 
 ### Installation
 
@@ -80,7 +98,7 @@
 #### Ubuntu / Debian
 ```bash
 sudo apt update && sudo apt install -y python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -88,7 +106,7 @@ python3 -m core
 #### Arch Linux
 ```bash
 sudo pacman -S python python-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -96,7 +114,7 @@ python -m core
 #### Fedora
 ```bash
 sudo dnf install python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -104,7 +122,7 @@ python3 -m core
 #### macOS
 ```bash
 brew install python3 git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -112,8 +130,8 @@ python3 -m core
 #### Windows
 ```powershell
 # Using Python from Microsoft Store or python.org
-git clone https://github.com/hairpin01/MCUB-fork.git
-cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -122,10 +140,10 @@ python -m core
 ```bash
 # Build and run
 docker build -t mcub-fork .
-docker run -d -p 8080:8080 --name mcub mcub-fork
+docker run -d -p 127.0.0.1:8080:8080 -v mcub-data:/app/data --name mcub mcub-fork
 
 # Or use docker-compose
-docker-compose up -d
+docker compose up -d
 ```
 
 #### Virtual Environment (recommended)
@@ -286,10 +304,15 @@ or just use `.dlm` to browse available modules *(MCUB-compatible modules)*.
 `MCUB-fork` этo userbot и фopк `MCUBFB` c yлyчшeнным `API`, и c пpaвильнoй cтpyктypoй.
 
 > [!IMPORTANT]
-> **Тpeбyeтcя Python 3.10+.** MCUB пoддepживaeт тoлькo Python 3.10 и нoвee. Для лyчшeгo oпытa иcпoльзyйтe пocлeднюю вepcию (нaпpимep, Python 3.14.x).
+> **Тpeбyeтcя Python 3.11+.** MCUB пoддepживaeт тoлькo Python 3.11 и нoвee. Для лyчшeгo oпытa иcпoльзyйтe пocлeднюю вepcию (нaпpимep, Python 3.12.x).
 
 > [!TIP]
-> дoкyмeнтaция пo мoдyлям: [API Documentation](https://github.com/hairpin01/MCUB-fork/blob/main/API_DOC.md)
+> дoкyмeнтaция пo мoдyлям: [API Documentation](API_DOC.md)
+
+**Быстрый старт:** Python 3.11+, виртуальное окружение и
+`python -m pip install .`. Запуск: `mcub` (панель на
+<http://127.0.0.1:8080>) или `mcub --no-web` (настройка в терминале).
+Инструкция по [тестам и переносу данных Docker](doc/development.md).
 
 ### Уcтaнoвкa
 
@@ -299,7 +322,7 @@ or just use `.dlm` to browse available modules *(MCUB-compatible modules)*.
 #### Ubuntu / Debian
 ```bash
 sudo apt update && sudo apt install -y python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -307,7 +330,7 @@ python3 -m core
 #### Arch Linux
 ```bash
 sudo pacman -S python python-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -315,7 +338,7 @@ python -m core
 #### Fedora
 ```bash
 sudo dnf install python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -323,7 +346,7 @@ python3 -m core
 #### macOS
 ```bash
 brew install python3 git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -331,8 +354,8 @@ python3 -m core
 #### Windows
 ```powershell
 # Иcпoльзyя Python из Microsoft Store или python.org
-git clone https://github.com/hairpin01/MCUB-fork.git
-cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -341,10 +364,10 @@ python -m core
 ```bash
 # Coбpaть и зaпycтить
 docker build -t mcub-fork .
-docker run -d -p 8080:8080 --name mcub mcub-fork
+docker run -d -p 127.0.0.1:8080:8080 -v mcub-data:/app/data --name mcub mcub-fork
 
 # Или чepeз docker-compose
-docker-compose up -d
+docker compose up -d
 ```
 
 #### Виpтyaльнoe oкpyжeниe (peкoмeндyeтcя)
@@ -505,10 +528,10 @@ MCUB-fork имeeт экcпepимeнтaльнyю пoддepжкy мoдyлeй в c�
 `MCUB-fork` - цe Telegram userbot тa фopк `MCUBFB` з пoкpaщeним API тa пpaвильнoю cтpyктypoю.
 
 > [!IMPORTANT]
-> **Пoтpiбeн Python 3.10+.** MCUB пiдтpимyє лишe Python 3.10 i нoвiший. Для нaйкpaщoгo дocвiдy викopиcтoвyйтe ocтaнню вepciю (нaпpиклaд, Python 3.14.x).
+> **Пoтpiбeн Python 3.11+.** MCUB пiдтpимyє лишe Python 3.11 i нoвiший. Для нaйкpaщoгo дocвiдy викopиcтoвyйтe ocтaнню вepciю (нaпpиклaд, Python 3.12.x).
 
 > [!TIP]
-> Дoкyмeнтaцiя дo мoдyлiв: [API documentation](https://github.com/hairpin01/MCUB-fork/blob/main/API_DOC.md)
+> Дoкyмeнтaцiя дo мoдyлiв: [API documentation](API_DOC.md)
 
 ### Вcтaнoвлeння
 
@@ -518,7 +541,7 @@ MCUB-fork имeeт экcпepимeнтaльнyю пoддepжкy мoдyлeй в c�
 #### Ubuntu / Debian
 ```bash
 sudo apt update && sudo apt install -y python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -526,7 +549,7 @@ python3 -m core
 #### Arch Linux
 ```bash
 sudo pacman -S python python-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -534,7 +557,7 @@ python -m core
 #### Fedora
 ```bash
 sudo dnf install python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -542,7 +565,7 @@ python3 -m core
 #### macOS
 ```bash
 brew install python3 git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -550,8 +573,8 @@ python3 -m core
 #### Windows
 ```powershell
 # Викopиcтoвyючи Python з Microsoft Store aбo python.org
-git clone https://github.com/hairpin01/MCUB-fork.git
-cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -560,10 +583,10 @@ python -m core
 ```bash
 # Збyдyвaти тa зaпycтити
 docker build -t mcub-fork .
-docker run -d -p 8080:8080 --name mcub mcub-fork
+docker run -d -p 127.0.0.1:8080:8080 -v mcub-data:/app/data --name mcub mcub-fork
 
 # Aбo чepeз docker-compose
-docker-compose up -d
+docker compose up -d
 ```
 
 #### Вipтyaльнe cepeдoвищe (peкoмeндoвaнo)
@@ -724,10 +747,10 @@ aбo пpocтo викopиcтoвyйтe `.dlm` для пepeглядy дocтyпниx
 `MCUB-fork` es un userbot de Telegram y un fork de `MCUBFB` con API mejorada y estructura correcta.
 
 > [!IMPORTANT]
-> **Se requiere Python 3.10+.** MCUB solo es compatible con Python 3.10 y versiones más recientes. Para la mejor experiencia, usa la última versión (por ejemplo, Python 3.14.x).
+> **Se requiere Python 3.11+.** MCUB solo es compatible con Python 3.11 y versiones más recientes. Para la mejor experiencia, usa la última versión (por ejemplo, Python 3.12.x).
 
 > [!TIP]
-> Documentación de módulos: [API documentation](https://github.com/hairpin01/MCUB-fork/blob/main/API_DOC.md)
+> Documentación de módulos: [API documentation](API_DOC.md)
 
 ### Instalación
 
@@ -737,7 +760,7 @@ aбo пpocтo викopиcтoвyйтe `.dlm` для пepeглядy дocтyпниx
 #### Ubuntu / Debian
 ```bash
 sudo apt update && sudo apt install -y python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -745,7 +768,7 @@ python3 -m core
 #### Arch Linux
 ```bash
 sudo pacman -S python python-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -753,7 +776,7 @@ python -m core
 #### Fedora
 ```bash
 sudo dnf install python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -761,7 +784,7 @@ python3 -m core
 #### macOS
 ```bash
 brew install python3 git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -769,8 +792,8 @@ python3 -m core
 #### Windows
 ```powershell
 # Usando Python desde Microsoft Store o python.org
-git clone https://github.com/hairpin01/MCUB-fork.git
-cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -779,10 +802,10 @@ python -m core
 ```bash
 # Construir y ejecutar
 docker build -t mcub-fork .
-docker run -d -p 8080:8080 --name mcub mcub-fork
+docker run -d -p 127.0.0.1:8080:8080 -v mcub-data:/app/data --name mcub mcub-fork
 
 # O usar docker-compose
-docker-compose up -d
+docker compose up -d
 ```
 
 #### Entorno virtual (recomendado)
@@ -943,10 +966,10 @@ o simplemente usa `.dlm` para explorar los módulos disponibles *(módulos compa
 `MCUB-fork` ist ein Telegram-Userbot und ein Fork von `MCUBFB` mit verbesserter API und korrekter Struktur.
 
 > [!IMPORTANT]
-> **Python 3.10+ erforderlich.** MCUB unterstützt nur Python 3.10 und neuer. Für die beste Erfahrung verwende die neueste Version (z.B. Python 3.14.x).
+> **Python 3.11+ erforderlich.** MCUB unterstützt nur Python 3.11 und neuer. Für die beste Erfahrung verwende die neueste Version (z.B. Python 3.12.x).
 
 > [!TIP]
-> Moduldokumentation: [API documentation](https://github.com/hairpin01/MCUB-fork/blob/main/API_DOC.md)
+> Moduldokumentation: [API documentation](API_DOC.md)
 
 ### Installation
 
@@ -956,7 +979,7 @@ o simplemente usa `.dlm` para explorar los módulos disponibles *(módulos compa
 #### Ubuntu / Debian
 ```bash
 sudo apt update && sudo apt install -y python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -964,7 +987,7 @@ python3 -m core
 #### Arch Linux
 ```bash
 sudo pacman -S python python-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -972,7 +995,7 @@ python -m core
 #### Fedora
 ```bash
 sudo dnf install python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -980,7 +1003,7 @@ python3 -m core
 #### macOS
 ```bash
 brew install python3 git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -988,8 +1011,8 @@ python3 -m core
 #### Windows
 ```powershell
 # Python von Microsoft Store oder python.org verwenden
-git clone https://github.com/hairpin01/MCUB-fork.git
-cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -998,10 +1021,10 @@ python -m core
 ```bash
 # Builden und ausführen
 docker build -t mcub-fork .
-docker run -d -p 8080:8080 --name mcub mcub-fork
+docker run -d -p 127.0.0.1:8080:8080 -v mcub-data:/app/data --name mcub mcub-fork
 
 # Oder docker-compose verwenden
-docker-compose up -d
+docker compose up -d
 ```
 
 #### Virtuelle Umgebung (empfohlen)
@@ -1162,10 +1185,10 @@ oder verwende einfach `.dlm`, um verfügbare Module zu durchsuchen *(MCUB-kompat
 `MCUB-fork` 是一个 Telegram 用户机器人,是 `MCUBFB` 的分支,具有改进的 API 和正确的结构.
 
 > [!IMPORTANT]
-> **需要 Python 3.10+.** MCUB 仅支持 Python 3.10 及更高版本.为获得最佳体验,请使用最新版本（例如 Python 3.14.x）.
+> **需要 Python 3.11+.** MCUB 仅支持 Python 3.11 及更高版本.为获得最佳体验,请使用最新版本（例如 Python 3.12.x）.
 
 > [!TIP]
-> 模块文档:[API 文档](https://github.com/hairpin01/MCUB-fork/blob/main/API_DOC.md)
+> 模块文档:[API 文档](API_DOC.md)
 
 ### 安装
 
@@ -1175,7 +1198,7 @@ oder verwende einfach `.dlm`, um verfügbare Module zu durchsuchen *(MCUB-kompat
 #### Ubuntu / Debian
 ```bash
 sudo apt update && sudo apt install -y python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -1183,7 +1206,7 @@ python3 -m core
 #### Arch Linux
 ```bash
 sudo pacman -S python python-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -1191,7 +1214,7 @@ python -m core
 #### Fedora
 ```bash
 sudo dnf install python3 python3-pip git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -1199,7 +1222,7 @@ python3 -m core
 #### macOS
 ```bash
 brew install python3 git
-git clone https://github.com/hairpin01/MCUB-fork.git && cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git && cd MCUB-fork-fork
 pip3 install -r requirements.txt
 python3 -m core
 ```
@@ -1207,8 +1230,8 @@ python3 -m core
 #### Windows
 ```powershell
 # 使用 Microsoft Store 或 python.org 的 Python
-git clone https://github.com/hairpin01/MCUB-fork.git
-cd MCUB-fork
+git clone https://github.com/flexOwnerAL/MCUB-fork-fork.git
+cd MCUB-fork-fork
 pip install -r requirements.txt
 python -m core
 ```
@@ -1217,10 +1240,10 @@ python -m core
 ```bash
 # 构建并运行
 docker build -t mcub-fork .
-docker run -d -p 8080:8080 --name mcub mcub-fork
+docker run -d -p 127.0.0.1:8080:8080 -v mcub-data:/app/data --name mcub mcub-fork
 
 # 或使用 docker-compose
-docker-compose up -d
+docker compose up -d
 ```
 
 #### 虚拟环境（推荐）

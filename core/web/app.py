@@ -13,7 +13,7 @@ from aiohttp import web
 from . import app_keys
 from .auth import AuthMiddleware
 from .plugin_manager import PluginManager
-from .routes import setup_routes
+from .routes import WEB_DIR, _cleanup_state_client, setup_routes
 
 logger = logging.getLogger("mcub.web.app")
 
@@ -31,6 +31,12 @@ def create_app(kernel=None, setup_event=None) -> web.Application:
     app[app_keys.KERNEL] = kernel
     app[app_keys.SETUP_EVENT] = setup_event
     app[app_keys.SETUP_MODE] = kernel is None
+    app[app_keys.SETUP_STATE] = {}
+
+    async def close_setup_client(app):
+        await _cleanup_state_client(app[app_keys.SETUP_STATE])
+
+    app.on_cleanup.append(close_setup_client)
     logger.debug(
         "Creating web app kernel_present=%s setup_event_present=%s",
         kernel is not None,
@@ -39,7 +45,7 @@ def create_app(kernel=None, setup_event=None) -> web.Application:
 
     aiohttp_jinja2.setup(
         app,
-        loader=jinja2.FileSystemLoader("core/web/templates"),
+        loader=jinja2.FileSystemLoader(WEB_DIR / "templates"),
     )
 
     logger.debug("[Web] Setting up routes")
@@ -72,8 +78,12 @@ async def start_web_panel(kernel, host: str | None = None, port: int | None = No
 
     app = create_app(kernel)
     runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, host, port)
-    await site.start()
+    try:
+        await runner.setup()
+        site = web.TCPSite(runner, host, port)
+        await site.start()
+    except BaseException:
+        await runner.cleanup()
+        raise
     kernel.logger.info(f"Web panel started at http://{host}:{port}")
     return runner

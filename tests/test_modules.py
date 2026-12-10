@@ -173,7 +173,7 @@ class TestConfigModule:
             "cache_module_key_view(key_id, module_name, key, page, group_key)" in source
         )
         assert "parent_group_key=None" in source
-        assert 'back_data = f"module_cfg_view_{back_nav_id}".encode()' in source
+        assert 'return f"module_cfg_view_{nav_id}".encode()' in source
         assert (
             "module_key_cache_value(module_name, key, page, parent_group_key)" in source
         )

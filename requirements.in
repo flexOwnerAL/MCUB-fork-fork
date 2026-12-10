@@ -1,11 +1,12 @@
+# Shared runtime dependencies (repository, wheel, Docker and Termux).
 telethon-MCUB
+aiogram>=3.13,<4
 psutil
 aiohttp
-pysocks
+PySocks
 python-socks[asyncio]
 aiosqlite
-cryptg
-socks
-jinja2
+Jinja2
 aiohttp-jinja2
 PyYAML
+packaging

@@ -16,7 +16,7 @@
     },
     "config": {
       "path": "modules/config.py",
-      "sha256": "47653f96b46d80a93b502397402ef3efde8a5d4133f267d26a843d2db50f79dc"
+      "sha256": "b2e79c0ff7b6c4af3c5e44d783da946f2b516fe03b2657eb85a25f24b21f520e"
     },
     "evaluator": {
       "path": "modules/evaluator.py",
@@ -36,7 +36,7 @@
     },
     "man": {
       "path": "modules/man.py",
-      "sha256": "33e718a985d8a1cd88c113d8ce8097a1e5053c97a4dc48f187fc8690c725394f"
+      "sha256": "7a07434d9ab8b7195c0f7890e4f653255227ba159730c667102b7a363dfdbb91"
     },
     "settings": {
       "path": "modules/settings.py",
@@ -60,15 +60,15 @@
     },
     "trusted": {
       "path": "modules/trusted.py",
-      "sha256": "915bac56f7bd0525626ab094388041dbe7de85dfd5babff56cd8ba7c39371d87"
+      "sha256": "4ec624bb145a0e4fbc9957ac5d02134828a8f2e8e2e4a07e9379c13e9e668d60"
     },
     "updates": {
       "path": "modules/updates.py",
-      "sha256": "9e55ed1130dea7b780d675f6fd7fd43afd56424fa4bb300f94c3bd5be410c4fb"
+      "sha256": "d8a6a450a522c28068e975cc19b2d6ee504f3c9429b0110fdf5e31b4d1c90500"
     },
     "userbot-backup": {
       "path": "modules/userbot-backup.py",
-      "sha256": "e7a65e0bb6ec976c741db8ba8112f9159e33342216300496e967537a28cb1f7e"
+      "sha256": "f2815c4a21c24742f5eb1759754a2edcfe2e9b6233c62c421d353dff46359a1a"
     },
     "switch_inline": {
       "path": "modules/switch_inline.py",

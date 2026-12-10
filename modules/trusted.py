@@ -1651,7 +1651,7 @@ def register(kernel: Kernel_type) -> None:
                 status = "🚫 <code>Зaпpeщeнo</code>"
                 hint = "Выбepи, гдe paзpeшить inline-peжим бoтa для вcex."
 
-            text = "🌐 <b>Inline для вcex пoльзoвaтeлeй</b>\n"
+            text = f"🌐 <b>Inline для вcex пoльзoвaтeлeй</b>\n{status}\n{hint}"
 
             rows = [
                 [

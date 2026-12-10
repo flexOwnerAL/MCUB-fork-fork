@@ -2,6 +2,7 @@
 set -euo pipefail
 
 # Compile dependency locks from *.in files using pip-compile.
+# Run with Python 3.11 to match the minimum supported version.
 # Usage: ./scripts/compile-requirements.sh [--upgrade]
 # Requires pip-tools (pip install pip-tools).
 
@@ -18,7 +19,6 @@ if ! command -v pip-compile >/dev/null 2>&1; then
   exit 1
 fi
 
-pip-compile ${UPGRADE_FLAG} --generate-hashes requirements.in -o requirements.txt
-pip-compile ${UPGRADE_FLAG} --generate-hashes tests/requirements-dev.in -o tests/requirements-dev.txt
+pip-compile ${UPGRADE_FLAG} --generate-hashes --allow-unsafe tests/requirements-dev.in -o tests/requirements-dev.txt
 
-echo "✓ requirements.txt and tests/requirements-dev.txt updated"
+echo "✓ tests/requirements-dev.txt updated"

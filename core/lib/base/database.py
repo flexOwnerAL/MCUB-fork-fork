@@ -93,11 +93,10 @@ class DatabaseManager:
         self.kernel = kernel
         self.conn = None
         self.logger = kernel.logger
-        # Write-through LRU cache for db_get: { "module:key": value }
+        # Per-(module, key) LRU cache. Both identifiers may contain colons.
         # Bounded to _GET_CACHE_MAXSIZE entries; cleared on db_set/db_delete.
-        self._get_cache: dict[str, str | None] = {}
-        # Pending write buffer for db_set_many / flush_writes.
-        self._write_buf: list[tuple[str, str, str]] = []
+        self._get_cache: dict[tuple[str, str], str | None] = {}
+        self._write_revision = 0
 
     def _resolve_db_file(self) -> str:
         """Resolve database path from kernel settings with a safe fallback."""
@@ -237,14 +236,16 @@ class DatabaseManager:
 
     async def _create_tables(self):
         """Create required tables."""
-        await self.conn.execute("""
+        await self.conn.execute(
+            """
             CREATE TABLE IF NOT EXISTS module_data (
                 module TEXT,
                 key TEXT,
                 value TEXT,
                 PRIMARY KEY (module, key)
             )
-        """)
+        """
+        )
         await self.conn.commit()
 
     def _validate_identifier(self, value: str) -> bool:
@@ -253,14 +254,14 @@ class DatabaseManager:
             return False
         if len(value) > 64:
             return False
-        return bool(self._VALID_ID_PATTERN.match(value))
+        return bool(self._VALID_ID_PATTERN.fullmatch(value))
 
     @staticmethod
     def sanitize_key(value: str) -> str:
         """Replace characters not allowed in identifiers with underscores."""
         return re.sub(r"[^а-яА-ЯёЁa-zA-Z0-9_.\-: ]+", "_", value)
 
-    def _cache_put(self, cache_key: str, value: str | None) -> None:
+    def _cache_put(self, cache_key: tuple[str, str], value: str | None) -> None:
         """Insert into the bounded LRU get-cache, evicting the oldest entry if full."""
         if cache_key in self._get_cache:
             # Refresh: remove then re-insert at the end (OrderedDict not used here
@@ -316,8 +317,9 @@ class DatabaseManager:
             (module, key, stored_value),
         )
         await self.conn.commit()
+        self._write_revision += 1
+        self._get_cache.pop((module, key), None)
         await self._checkpoint_wal_if_needed()
-        self._get_cache.pop(f"{module}:{key}", None)
         self.logger.debug("[DB] db_set done")
 
     async def db_set_many(self, rows: list[tuple[str, str, Any]]) -> None:
@@ -357,12 +359,13 @@ class DatabaseManager:
             "INSERT OR REPLACE INTO module_data VALUES (?, ?, ?)", validated
         )
         await self.conn.commit()
-        await self._checkpoint_wal_if_needed()
 
+        self._write_revision += 1
         # Invalidate cache for all written keys.
         for module, key, _ in validated:
-            self._get_cache.pop(f"{module}:{key}", None)
+            self._get_cache.pop((module, key), None)
 
+        await self._checkpoint_wal_if_needed()
         self.logger.debug("[DB] db_set_many wrote %d rows", len(validated))
 
     async def db_get(self, module: str, key: str) -> str | None:
@@ -376,42 +379,35 @@ class DatabaseManager:
                 "Invalid module or key name. Use only alphanumeric and underscore."
             )
 
-        cache_key = f"{module}:{key}"
-        cached = self._get_cache.get(cache_key, ...)
-        if cached is not ...:
-            self.logger.debug(f"[DB] db_get cache-hit key={self.mask_key(cache_key)}")
+        cache_key = (module, key)
+        if cache_key in self._get_cache:
+            cached = self._get_cache.pop(cache_key)
+            self._get_cache[cache_key] = cached
+            self.logger.debug("[DB] db_get cache hit")
             return cached
 
-        cursor = await self.conn.execute(
-            "SELECT LENGTH(value) FROM module_data WHERE module = ? AND key = ?",
-            (module, key),
-        )
-        size_row = await cursor.fetchone()
-        await cursor.close()
-        if not size_row:
-            self._cache_put(cache_key, None)
-            self.logger.debug("[DB] db_get result=none")
-            return None
-
-        value_size = size_row[0] or 0
-        if value_size > self._MAX_VALUE_BYTES:
+        # Check the byte size inside SQLite, from the same row snapshot as
+        # the value; don't transfer oversized values to Python.
+        revision = self._write_revision
+        async with self.conn.execute(
+            """SELECT LENGTH(CAST(value AS BLOB)),
+                      CASE WHEN LENGTH(CAST(value AS BLOB)) <= ? THEN value END
+                 FROM module_data WHERE module = ? AND key = ?""",
+            (self._MAX_VALUE_BYTES, module, key),
+        ) as cursor:
+            row = await cursor.fetchone()
+        size, result = row if row else (None, None)
+        if size is not None and size > self._MAX_VALUE_BYTES:
             self.logger.warning(
                 "[DB] oversized value skipped on read: %s.%s size=%d limit=%d",
                 module,
                 self.mask_key(key),
-                value_size,
+                size,
                 self._MAX_VALUE_BYTES,
             )
-            self._cache_put(cache_key, None)
-            return None
 
-        cursor = await self.conn.execute(
-            "SELECT value FROM module_data WHERE module = ? AND key = ?", (module, key)
-        )
-        row = await cursor.fetchone()
-        await cursor.close()
-        result = row[0] if row else None
-        self._cache_put(cache_key, result)
+        if revision == self._write_revision:
+            self._cache_put(cache_key, result)
         self.logger.debug(f"[DB] db_get result={'found' if result else 'none'}")
         return result
 
@@ -429,7 +425,8 @@ class DatabaseManager:
             "DELETE FROM module_data WHERE module = ? AND key = ?", (module, key)
         )
         await self.conn.commit()
-        self._get_cache.pop(f"{module}:{key}", None)
+        self._write_revision += 1
+        self._get_cache.pop((module, key), None)
 
     async def db_query(self, query: str, parameters: tuple = ()):
         """Execute custom SQL query (SELECT/PRAGMA/EXPLAIN only)."""

@@ -30,11 +30,21 @@ __pycache__/
 *.kate-*
 
 config.json
+.backup-config.json
+.MCUB/
+data/
+*.session
+*.session-*
+*.db
+*.db-*
+*.sqlite*
+*.egg-info/
+.coverage
+.pytest_cache/
 modules_loaded/
 core/langpacks/custom/
 *.egg-*/
 */script/*
-*script*
 .default_core
 .cache
 base16-opencode/*

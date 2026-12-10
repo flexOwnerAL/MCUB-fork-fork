@@ -12,14 +12,18 @@ import os
 import secrets
 import time
 import traceback
+from pathlib import Path
 
 import aiohttp_jinja2
 from aiohttp import web
+
+from utils.atomic_json import write_private_json
 
 from . import app_keys
 
 log = logging.getLogger("mcub.web.setup")
 
+WEB_DIR = Path(__file__).resolve().parent
 _SETUP_SESSION = "_mcub_setup_tmp"
 
 
@@ -83,12 +87,8 @@ def _build_setup_status(app: web.Application) -> dict:
 
                 if not session_exists(api_id, api_hash):
                     needs_reauth = True
-        except (OSError, json.JSONDecodeError):
+        except (OSError, ValueError, AttributeError):
             pass
-    else:
-        needs_reauth = os.path.exists(config_path) and not os.path.exists(
-            "user_session.session"
-        )
 
     return {
         "has_session": "client" in state,
@@ -107,7 +107,7 @@ def setup_routes(app: web.Application) -> None:
     app.router.add_post("/api/setup/qr_login", api_qr_login)
     app.router.add_post("/api/setup/qr_poll", api_qr_poll)
     app.router.add_get("/api/setup/state", api_setup_state)
-    app.router.add_get("/setup/reset", setup_reset)
+    app.router.add_post("/setup/reset", setup_reset)
     # Bot management
     app.router.add_get("/bot", bot_page)
     app.router.add_post("/api/bot/verify_token", api_bot_verify_token)
@@ -120,13 +120,9 @@ def setup_routes(app: web.Application) -> None:
     # Auth management
     app.router.add_get("/api/auth/status", api_auth_status)
     app.router.add_post("/api/auth/generate_token", api_auth_generate_token)
-    # Static files
-    app.router.add_static("/static", path="core/web/static", name="static")
-    # serve logo from core/web/img/
-    import os
-
-    if os.path.isdir("core/web/img"):
-        app.router.add_static("/static/img", path="core/web/img", name="img")
+    # Register the specific image directory before the general static route.
+    app.router.add_static("/static/img", path=WEB_DIR / "img", name="img")
+    app.router.add_static("/static", path=WEB_DIR / "static", name="static")
 
 
 async def index(request: web.Request) -> web.Response:
@@ -150,7 +146,7 @@ async def index(request: web.Request) -> web.Response:
             api_hash = cfg.get("api_hash")
             if api_id and api_hash and cfg.get("phone"):
                 config_valid = True
-        except (OSError, json.JSONDecodeError):
+        except (OSError, ValueError, AttributeError):
             pass
 
     from utils.security import session_exists
@@ -622,8 +618,7 @@ async def _finish_setup(
         "db_version": 2,
     }
 
-    with open("config.json", "w", encoding="utf-8") as f:
-        json.dump(config, f, ensure_ascii=False, indent=2)
+    write_private_json("config.json", config)
     log.info("[setup] config.json written")
 
     # Only disconnect client when kernel is starting (setup fully complete)
@@ -657,12 +652,19 @@ def _err(msg: str, status: int = 400) -> web.Response:
 
 
 async def setup_reset(request: web.Request) -> web.Response:
-    """Reset the setup and clear config.json and session files."""
+    """Clear the setup session while retaining the account configuration."""
     guard = _ensure_setup_or_auth(request)
     if guard is not None:
         return guard
+    if not request.app[app_keys.SETUP_MODE]:
+        return _err("Stop the kernel before resetting the setup session", 409)
+    if request.headers.get("X-MCUB-Setup") != "reset":
+        return _err("Reset must be confirmed from the setup page", 403)
 
-    log.info("[setup] /setup/reset called")
+    state = request.app[app_keys.SETUP_STATE]
+    await _cleanup_state_client(state)
+    state.clear()
+    log.info("[setup] Session reset requested")
 
     config_path = "config.json"
     session_files = [
@@ -706,15 +708,12 @@ async def setup_reset(request: web.Request) -> web.Response:
             except Exception as e:
                 errors.append(f"Failed to remove {sf}: {e}")
 
-    state: dict = request.app.get(app_keys.SETUP_STATE) or {}
-    await _cleanup_state_client(state)
-    request.app[app_keys.SETUP_STATE] = {}
-
     log.info("[setup] Reset complete. Removed: %s", removed)
     if errors:
         log.warning("[setup] Reset errors: %s", errors)
+        return _err("Some session files could not be removed; check server logs", 500)
 
-    raise web.HTTPFound(location="/")
+    return web.json_response({"success": True})
 
 
 def _friendly_error(exc: Exception) -> str:
@@ -901,16 +900,11 @@ async def api_bot_save_token(request: web.Request) -> web.Response:
         else:
             config = {}
         config["inline_bot_token"] = token
-        with open(config_path, "w", encoding="utf-8") as f:
-            json.dump(config, f, ensure_ascii=False, indent=2)
+        write_private_json(config_path, config)
     else:
         # Kernel already running - update in-memory config and persist
         kernel.config["inline_bot_token"] = token
-        if hasattr(kernel, "_cfg") and hasattr(kernel._cfg, "_write_config_atomic"):
-            kernel._cfg._write_config_atomic(kernel.CONFIG_FILE, kernel.config)
-        else:
-            with open(kernel.CONFIG_FILE, "w", encoding="utf-8") as f:
-                json.dump(kernel.config, f, ensure_ascii=False, indent=2)
+        write_private_json(kernel.CONFIG_FILE, kernel.config)
 
     return web.json_response({"success": True, "message": "Token saved to config."})
 
@@ -951,8 +945,7 @@ async def api_bot_auto_create(request: web.Request) -> web.Response:
         config["inline_bot_token"] = result["token"]
         config["inline_bot_username"] = result["username"]
 
-        with open(config_path, "w", encoding="utf-8") as f:
-            json.dump(config, f, ensure_ascii=False, indent=2)
+        write_private_json(config_path, config)
 
         return web.json_response(
             {
@@ -1076,8 +1069,7 @@ async def api_auth_generate_token(request: web.Request) -> web.Response:
     config.pop("web_panel_token", None)
     config["web_panel_token_hash"] = hash_token(new_token)
 
-    with open(config_path, "w") as f:
-        json.dump(config, f, indent=2)
+    write_private_json(config_path, config)
 
     if auth_middleware:
         auth_middleware.token_hash = hash_token(new_token)

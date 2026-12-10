@@ -222,7 +222,7 @@ class UpdatesMod(loader.ModuleBase):
             return
 
         local_ver: str = getattr(module_obj, "version", None) or ""
-        author: str = getattr(module_obj, 'author', None) or ""
+        author: str = getattr(module_obj, "author", None) or ""
         meta: dict[str, ...] = await self.kernel._loader.get_module_metadata(code)
         if not local_ver:
             try:
@@ -231,7 +231,7 @@ class UpdatesMod(loader.ModuleBase):
                 local_ver = "0.0.0"
 
         if not author:
-            author = meta['author']
+            author = meta["author"]
 
         vm = self.kernel.version_manager
         try:
@@ -329,7 +329,9 @@ class UpdatesMod(loader.ModuleBase):
         )
 
     @loader.callback()
-    async def cb_update_telethon(self, call: InlineMessage, data: tuple[str, str]) -> None:
+    async def cb_update_telethon(
+        self, call: InlineMessage, data: tuple[str, str]
+    ) -> None:
         mod, args = data
         await call.edit_rich(
             f"<h1>updating... {mod}</h1>\n"

@@ -73,7 +73,7 @@ class KernelMeta:
     description: str = ""
 
     @classmethod
-    def from_module(cls, mod: ModuleType) -> "KernelMeta":
+    def from_module(cls, mod: ModuleType) -> KernelMeta:
         """Read ``__kernel_meta__`` from an imported module."""
         raw = getattr(mod, "__kernel_meta__", None)
         if raw is None:
@@ -87,7 +87,7 @@ class KernelMeta:
         return cls()
 
     @classmethod
-    def from_dict(cls, data: dict) -> "KernelMeta":
+    def from_dict(cls, data: dict) -> KernelMeta:
         """Build from a plain dict (e.g. parsed ``__meta__.json``)."""
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
@@ -167,18 +167,19 @@ def _read_kzip_fast_meta(zip_path: Path) -> KernelMeta:
     return KernelMeta()
 
 
-_DEFAULT_CORE_FILE = Path(__file__).parent / ".default_core"
+_DEFAULT_CORE_FILE = Path(".default_core")
+_LEGACY_DEFAULT_CORE_FILE = Path(__file__).parent / ".default_core"
 
 
 def _get_default_core() -> str | None:
-    if _DEFAULT_CORE_FILE.exists():
-        v = _DEFAULT_CORE_FILE.read_text().strip()
-        return v or None
+    for path in (_DEFAULT_CORE_FILE, _LEGACY_DEFAULT_CORE_FILE):
+        if path.is_file():
+            return path.read_text(encoding="utf-8").strip() or None
     return None
 
 
 def _set_default_core(core: str) -> None:
-    _DEFAULT_CORE_FILE.write_text(core)
+    _DEFAULT_CORE_FILE.write_text(core, encoding="utf-8")
     _log(
         f"{_C.BRIGHT_GREEN}{_C.BOLD}✓  Default core set to:{_C.RESET}"
         f" {_C.BRIGHT_WHITE}{core!r}{_C.RESET}",
@@ -188,8 +189,11 @@ def _set_default_core(core: str) -> None:
 
 
 def _clear_default_core() -> None:
-    if _DEFAULT_CORE_FILE.exists():
-        _DEFAULT_CORE_FILE.unlink()
+    if _DEFAULT_CORE_FILE.exists() or _LEGACY_DEFAULT_CORE_FILE.exists():
+        _DEFAULT_CORE_FILE.unlink(missing_ok=True)
+        if _LEGACY_DEFAULT_CORE_FILE.exists():
+            # Keep an explicit empty override rather than modifying the installed package.
+            _DEFAULT_CORE_FILE.touch()
         _log(f"{_C.BRIGHT_GREEN}{_C.BOLD}✓  Default core cleared{_C.RESET}", flush=True)
     else:
         _log(f"{_C.MUTED}  No default core was set{_C.RESET}", flush=True)
@@ -270,7 +274,7 @@ def _parse_args():
     p.add_argument(
         "--port",
         type=int,
-        default=int(os.environ.get("MCUB_PORT", 8080)),
+        default=os.environ.get("MCUB_PORT", "8080"),
         help="Web panel port (default: 8080, env: MCUB_PORT)",
     )
     p.add_argument(

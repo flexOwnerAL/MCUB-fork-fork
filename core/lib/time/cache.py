@@ -35,7 +35,7 @@ class TTLCache:
     Expired items are automatically removed upon access.
 
     Performance notes (v1.1.0):
-    - ``_cleanup_expired`` was O(n) - now uses a min-heap of (expire_time, key)
+    - ``_cleanup_expired`` was O(n) - now uses a min-heap of (expire_time, sequence, key)
       so expiry sweeps are O(k log n) where k = number of expired keys.
     - ``get`` is O(1) average; ``set`` is O(log n) amortised due to heap push.
 
@@ -45,7 +45,7 @@ class TTLCache:
         cache (OrderedDict): The underlying data storage with LRU ordering
     """
 
-    def __init__(self, max_size: int = 1000, ttl: int = 300) -> None:
+    def __init__(self, max_size: int = 1000, ttl: float = 300) -> None:
         """
         Initialize the TTL cache.
 
@@ -53,6 +53,8 @@ class TTLCache:
             max_size: Maximum number of items the cache can hold (default: 1000)
             ttl: Default time-to-live for cache entries in seconds (default: 300)
         """
+        if max_size < 0:
+            raise ValueError("max_size must not be negative")
         self.cache: CacheType = OrderedDict()
         self.max_size = max_size
         self.ttl = ttl
@@ -63,7 +65,7 @@ class TTLCache:
         self._heap_seq = 0
         logger.debug("[TTLCache] init max_size=%s ttl=%s", max_size, ttl)
 
-    def set(self, key: Any, value: Any, ttl: int | None = None) -> None:
+    def set(self, key: Any, value: Any, ttl: float | None = None) -> None:
         """
         Add or update a key-value pair in the cache.
 
@@ -76,7 +78,13 @@ class TTLCache:
             If the cache exceeds max_size after insertion, the least recently
             used item is removed. The new item becomes the most recently used.
         """
-        if len(self.cache) >= self.max_size:
+        if self.max_size == 0:
+            return
+        ttl = self.ttl if ttl is None else ttl
+        if ttl <= 0:
+            self.delete(key)
+            return
+        if key not in self.cache and len(self.cache) >= self.max_size:
             # Fast path: try to reclaim expired slots before evicting LRU.
             self._cleanup_expired()
             if len(self.cache) >= self.max_size:
@@ -88,7 +96,7 @@ class TTLCache:
                     len(self._expiry_heap),
                 )
 
-        expire_time = time.time() + (ttl if ttl is not None else self.ttl)
+        expire_time = time.monotonic() + ttl
         existed = key in self.cache
         self.cache[key] = (expire_time, value)
         self.cache.move_to_end(key)
@@ -98,7 +106,7 @@ class TTLCache:
         logger.debug(
             "[TTLCache] set key=%s ttl=%s existed=%s size=%d heap=%d",
             _key_for_log(key),
-            ttl if ttl is not None else self.ttl,
+            ttl,
             existed,
             len(self.cache),
             len(self._expiry_heap),
@@ -126,7 +134,7 @@ class TTLCache:
 
         expire_time, value = self.cache[key]
 
-        if time.time() <= expire_time:
+        if time.monotonic() < expire_time:
             self.cache.move_to_end(key)
             logger.debug(
                 "[TTLCache] hit key=%s size=%d", _key_for_log(key), len(self.cache)
@@ -172,7 +180,7 @@ class TTLCache:
         Stops as soon as the heap top is in the future - no need to scan the
         entire cache.
         """
-        now = time.time()
+        now = time.monotonic()
         removed = 0
         stale = 0
         while self._expiry_heap:

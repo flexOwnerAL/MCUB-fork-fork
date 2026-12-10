@@ -768,7 +768,6 @@ class ManModule(ModuleBase):
         bot_commands = self._get_module_bot_commands(name)
         if bot_commands:
             bot_emoji = self.config.get("man_emoji_bot") or CUSTOM_EMOJI["bot"]
-            bot_title = s.get("bot_commands", "Bot commands")
             bot_lines = []
             for cmd, desc in bot_commands:
                 line = f"{bot_emoji} <code>/{cmd}</code>"

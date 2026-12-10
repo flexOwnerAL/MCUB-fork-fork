@@ -276,7 +276,7 @@ class KernelCoreMixin:
 
     def _init_paths(self) -> None:
         """Initialize file and directory paths."""
-        self.MODULES_DIR = "modules"
+        self.MODULES_DIR = str(Path(__file__).resolve().parents[2] / "modules")
         self.MODULES_LOADED_DIR = "modules_loaded"
         self.IMG_DIR = "img"
         self.LOGS_DIR = "logs"

@@ -1,6 +1,8 @@
+-r ../requirements.in
+
 # Test dependencies
 pytest>=7.0.0
-pytest-asyncio>=0.21.0
+pytest-asyncio>=0.26
 pytest-cov>=4.0.0
 pytest-mock>=3.10.0
 
@@ -10,10 +12,9 @@ flake8>=5.0.0
 mypy>=0.990
 pre-commit>=3.0.0
 pip-tools>=7.0.0
+build>=1
+ruff==0.17.7
 
-# Optional for specific tests
-aiohttp>=3.8.0
-aiosqlite>=0.18.0
 
 # For coverage reporting
 coverage>=7.0.0

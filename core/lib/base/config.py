@@ -8,7 +8,10 @@ import hashlib
 import json
 import os
 import sys
+from copy import deepcopy
 from typing import TYPE_CHECKING, Any
+
+from utils.atomic_json import write_private_json
 
 try:
     from utils.security import ensure_locked_after_write
@@ -30,6 +33,7 @@ except ImportError:
             "BRIGHT_WHITE": "",
             "YELLOW": "",
             "RESET": "",
+            "BOLD": "",
         },
     )()
 
@@ -44,6 +48,7 @@ class ConfigManager:
 
     def __init__(self, kernel: Kernel) -> None:
         self.k = kernel
+        self._previous_config: dict[str, Any] = {}
 
     @staticmethod
     def _parse_module_config(raw: Any) -> dict:
@@ -64,8 +69,6 @@ class ConfigManager:
             parsed = ast.literal_eval(text)
 
         return parsed if isinstance(parsed, dict) else {}
-        self._backup_api_hash = ""
-        self._previous_config = {}
 
     def _get_api_hash(self, cfg: dict) -> str:
         """Generate hash from api_id + api_hash (SHA256, same as security.py)."""
@@ -93,11 +96,7 @@ class ConfigManager:
             os.makedirs(mcub_dir, exist_ok=True)
 
             backup_path = os.path.join(mcub_dir, self.BACKUP_FILENAME)
-            with open(backup_path, "w", encoding="utf-8") as f:
-                json.dump(cfg, f, ensure_ascii=False, indent=2)
-
-            ensure_locked_after_write(backup_path, getattr(self.k, "logger", None))
-            self._backup_api_hash = api_hash
+            write_private_json(backup_path, cfg)
 
             logger = getattr(self.k, "logger", None)
             if logger:
@@ -204,11 +203,14 @@ class ConfigManager:
         return env_config
 
     @staticmethod
-    def _validate_config(cfg: dict[str, Any]) -> list[str]:
+    def _validate_config(cfg: Any) -> list[str]:
         """Validate required config fields and basic types.
 
         Returns a list of human-readable error strings; empty when valid.
         """
+
+        if not isinstance(cfg, dict):
+            return ["Config must be a JSON object"]
 
         errors: list[str] = []
 
@@ -267,7 +269,7 @@ class ConfigManager:
                     logger.debug("Config created from environment variables")
                 self.setup()
                 self._save_backup(k.config)
-                self._previous_config = k.config.copy()
+                self._previous_config = deepcopy(k.config)
                 return True
 
             return False
@@ -277,12 +279,14 @@ class ConfigManager:
 
         try:
             with open(k.CONFIG_FILE, encoding="utf-8") as f:
-                k.config = json.load(f)
-        except json.JSONDecodeError as e:
+                config = json.load(f)
+            if not isinstance(config, dict):
+                raise ValueError("Config must be a JSON object")
+        except (ValueError, OSError) as e:
             if logger:
                 logger.debug(f"[Config] JSON decode error: {e}")
 
-            backup_cfg = self._load_backup({})
+            backup_cfg = self._load_backup(env_config) if sys.stdin.isatty() else None
             if backup_cfg:
                 restore = (
                     input("config.json is corrupted. Load from backup? [Y/n]: ")
@@ -294,12 +298,10 @@ class ConfigManager:
                     self.setup()
 
                     # Write restored config to file
-                    with open(k.CONFIG_FILE, "w", encoding="utf-8") as f:
-                        json.dump(k.config, f, ensure_ascii=False, indent=2)
-                    ensure_locked_after_write(k.CONFIG_FILE, k.logger)
+                    write_private_json(k.CONFIG_FILE, k.config)
 
                     self._save_backup(k.config)
-                    self._previous_config = k.config.copy()
+                    self._previous_config = deepcopy(k.config)
                     print(
                         f"{_C.BRIGHT_GREEN}{_C.BOLD}✓  Config restored from backup{_C.RESET}"
                     )
@@ -308,6 +310,7 @@ class ConfigManager:
             print(f"{_C.BRIGHT_RED}Error reading config.json:{_C.RESET} {e}")
             return False
 
+        k.config = config
         if logger:
             logger.debug(
                 "Config loaded file=%s keys=%s",
@@ -330,7 +333,7 @@ class ConfigManager:
 
             # Save/update backup
             self._save_backup(k.config)
-            self._previous_config = k.config.copy()
+            self._previous_config = deepcopy(k.config)
 
             if logger:
                 logger.debug("[Config] load_or_create success")
@@ -347,16 +350,14 @@ class ConfigManager:
     def save(self) -> None:
         """Write the current config dict to config.json."""
         k = self.k
-        with open(k.CONFIG_FILE, "w", encoding="utf-8") as f:
-            json.dump(k.config, f, ensure_ascii=False, indent=2)
-        ensure_locked_after_write(k.CONFIG_FILE, k.logger)
+        write_private_json(k.CONFIG_FILE, k.config)
         k.logger.debug("Config saved")
 
         # Update backup if config changed
-        if hasattr(k, "config") and self._backup_api_hash:
-            if self._config_changed(self._previous_config, k.config):
-                self._save_backup(k.config)
-                self._previous_config = k.config.copy()
+        if self._config_changed(self._previous_config, k.config) and self._save_backup(
+            k.config
+        ):
+            self._previous_config = deepcopy(k.config)
 
     def setup(self) -> bool:
         """Apply config values to kernel attributes.
@@ -489,10 +490,7 @@ class ConfigManager:
                     "inline_bot_username": None,
                     "db_version": k.DB_VERSION,
                 }
-                with open(k.CONFIG_FILE, "w", encoding="utf-8") as f:
-                    json.dump(k.config, f, ensure_ascii=False, indent=2)
-                # Lock immediately after first write
-                ensure_locked_after_write(k.CONFIG_FILE)
+                write_private_json(k.CONFIG_FILE, k.config)
                 self.setup()
                 print(f"{_C.BRIGHT_GREEN}{_C.BOLD}✓  Config saved{_C.RESET}")
                 return True

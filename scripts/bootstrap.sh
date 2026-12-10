@@ -36,10 +36,10 @@ fi
 source "$VENV_DIR/bin/activate"
 
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-
 if [[ -f tests/requirements-dev.txt ]]; then
   python -m pip install -r tests/requirements-dev.txt
+else
+  python -m pip install -r requirements.txt
 fi
 
 echo "Bootstrap complete."

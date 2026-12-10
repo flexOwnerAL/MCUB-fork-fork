@@ -152,7 +152,7 @@ class CommandDispatcher:
         msg = getattr(event, "message", event)
 
         # Skip messages sent via bots
-        if not str(getattr(self.kernel, "CORE_NAME", True)).lower == "bot":
+        if str(getattr(self.kernel, "CORE_NAME", "")).lower() != "bot":
             if getattr(msg, "via_bot", None) is not None:
                 return
 
@@ -213,17 +213,19 @@ class CommandDispatcher:
             try:
                 safe_cmd = html.escape(getattr(event, "raw_text", "") or "")
 
-                await event.edit(
-                    (
+                safe_tb = html.escape(tb)
+                if self.strings is None:
+                    response = (
                         f"🪫 <b>Error in <code>{safe_cmd}</code></b>\n"
-                        f"<pre>{tb}</pre>"
-                        if self.strings is None
-                        else f"{self.strings('material_emoji')('load_1')} {self.strings(
-                            "call_failed_traceback", cmd=safe_cmd, traceback=tb
-                        )}"
-                    ),
-                    parse_mode="html",
-                )
+                        f"<pre>{safe_tb}</pre>"
+                    )
+                else:
+                    icon = self.strings("material_emoji")("load_1")
+                    body = self.strings(
+                        "call_failed_traceback", cmd=safe_cmd, traceback=safe_tb
+                    )
+                    response = f"{icon} {body}"
+                await event.edit(response, parse_mode="html")
             except Exception:
                 pass
 
